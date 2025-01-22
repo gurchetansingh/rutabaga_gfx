@@ -5,6 +5,7 @@ members = [
     "ffi",
     "kumquat/server",
     "third_party/mesa3d/src/virtio/magma-gpu-rs",
+    "third_party/mesa3d/src/virtio/magma-gpu-rs/ffi/magma_ffi",
 ]
 
 [package]
