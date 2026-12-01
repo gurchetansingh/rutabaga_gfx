@@ -303,3 +303,14 @@ members = [
     { name = "vendor_id", type = "MagmaVendorId" },
 ]
 
+[[extensible_structs]]
+name = 'MagmaFuchsiaEnumerateInfo'
+extends = 'MagmaEnumeratePhysicalDevicesInfo'
+rust_member_name = 'fuchsia_enumerate_info'
+aspects = [ "common" ]
+stype = { name = "FuchsiaEnumerateInfo", value = 0x00000014 }
+members = [
+    { name = "directory_channel", type = "u32" },
+    { name = "device_channel", type = "u32" },
+]
+

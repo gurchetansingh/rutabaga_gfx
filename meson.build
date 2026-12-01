@@ -69,6 +69,10 @@ if with_virgl_renderer
   dep_rutabaga_gfx += dep_virgl
 endif
 
+if host_machine.system() == 'fuchsia'
+  add_languages('cpp', native: false)
+endif
+
 subdir('third_party')
 subdir('src')
 

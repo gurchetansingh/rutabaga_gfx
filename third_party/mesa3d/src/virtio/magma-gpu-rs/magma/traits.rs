@@ -296,7 +296,7 @@ pub trait GenericSemaphore {
     }
 
     fn export_wait_fence_fd(&self, _point: u64) -> Option<i32> {
-        #[cfg(unix)]
+        #[cfg(all(unix, not(target_os = "fuchsia")))]
         {
             self.as_raw_handle().and_then(|h| {
                 let raw = h as i32;
@@ -313,7 +313,7 @@ pub trait GenericSemaphore {
                 }
             })
         }
-        #[cfg(not(unix))]
+        #[cfg(not(all(unix, not(target_os = "fuchsia"))))]
         {
             None
         }

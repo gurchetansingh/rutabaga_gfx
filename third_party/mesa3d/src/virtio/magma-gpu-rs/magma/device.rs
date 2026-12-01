@@ -26,6 +26,8 @@ use crate::magma::memory::AddressSpace;
 use crate::magma::memory::Buffer;
 use crate::magma::queue::Queue;
 use crate::magma::semaphore::Semaphore;
+#[cfg(target_os = "fuchsia")]
+use crate::magma::sys::platform::count_devices as platform_count_devices;
 use crate::magma::sys::platform::enumerate_devices as platform_enumerate_devices;
 use crate::magma::traits::BackendDevice;
 use crate::magma::traits::BackendPhysicalDevice;
@@ -112,6 +114,11 @@ pub fn count_devices(info: Option<&MagmaEnumeratePhysicalDevicesInfo>) -> Result
         if !info.device_types.is_empty() && !info.device_types.contains(MagmaDeviceType::Gpu) {
             return Ok(0);
         }
+    }
+
+    #[cfg(target_os = "fuchsia")]
+    if std::env::var(VIRTGPU_KUMQUAT_ENABLED).is_err() {
+        return platform_count_devices(info);
     }
 
     enumerate_devices(info).map(|devices| devices.len())
@@ -217,6 +224,8 @@ impl Device {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::magma::defines::MagmaFuchsiaEnumerateInfo;
+    use crate::magma::protocol::MagmaTaggedStructure;
     use zerocopy::IntoBytes;
 
     #[test]
@@ -279,5 +288,27 @@ mod tests {
             MagmaVendorId::Undefined,
         );
         assert!(!matches_enumerate_info(&dev_info, Some(&npu_only)));
+    }
+
+    #[test]
+    fn fuchsia_p_next_chain_lookup() {
+        let mut info = MagmaEnumeratePhysicalDevicesInfo::new(
+            0,
+            0,
+            MagmaDeviceType::Gpu,
+            MagmaVendorId::Undefined,
+        );
+        assert!(info.fuchsia_enumerate_info().is_none());
+
+        let mut fuchsia_info = MagmaFuchsiaEnumerateInfo::new(0x1234, 0);
+        unsafe {
+            info.push_next(&mut fuchsia_info);
+        }
+
+        let found = info
+            .fuchsia_enumerate_info()
+            .expect("chained fuchsia info should be found");
+        assert_eq!(found.directory_channel, 0x1234);
+        assert_eq!(found.device_channel, 0);
     }
 }
